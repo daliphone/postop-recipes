@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>術後調養食譜管家 v2.0</title>
+  <meta name="description" content="低渣軟質・低脂護膽・高蛋白術後調養食譜庫與採買清單管家" />
+
+  <!-- PWA 設定：支援加入手機主畫面、全螢幕開啟與離線瀏覽 -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#4A6B5D" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="術後食譜管家" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts 繁體中文思源黑體與圓潤英數 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              cream: '#F9F8F5',
+              sage: {
+                DEFAULT: '#4A6B5D',
+                mid: '#6B8E7E',
+                light: '#EBF1EE',
+                dark: '#395449',
+              },
+              terracotta: {
+                DEFAULT: '#D97742',
+                light: '#FCEEE6',
+                dark: '#BC6232',
+              },
+              charcoal: '#2C3531',
+            },
+            fontFamily: {
+              sans: ['"Noto Sans TC"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            },
+          },
+        },
+      };
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F9F8F5;
+      color: #2C3531;
+      font-family: "Noto Sans TC", Inter, system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      padding-top: env(safe-area-inset-top);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .card-shadow {
+      box-shadow: 0 4px 20px -2px rgba(74, 107, 93, 0.08), 0 2px 6px -1px rgba(0, 0, 0, 0.03);
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fab-shadow {
+      box-shadow: 0 8px 24px -4px rgba(217, 119, 66, 0.45);
+    }
+    .safe-bottom-nav {
+      padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+    }
+    .safe-fab {
+      bottom: calc(5rem + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 768px) {
+      .safe-fab {
+        bottom: 1.75rem;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-28 md:pb-10">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-30 bg-[#F9F8F5]/95 backdrop-blur-md border-b border-[#E5E2DA]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <!-- 品牌標題與版本號徽章 -->
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="./icons/icon-192.png" alt="術後調養食譜管家" class="w-10 h-10 rounded-2xl shrink-0 shadow-sm object-cover" />
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-xl font-bold text-charcoal leading-tight truncate">術後調養食譜管家</h1>
+            <span id="app-version-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-terracotta text-white shrink-0">
+              v2.0
+            </span>
+            <span id="app-updated-date" class="hidden sm:inline-block text-[11px] text-gray-500 font-medium">同步中…</span>
+          </div>
+          <div class="flex items-center gap-2 mt-0.5">
+            <p class="text-[11px] sm:text-xs text-gray-500 truncate">低渣軟質・低脂護膽・高蛋白修復指南</p>
+            <span id="sync-status-pill" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sage-light text-sage-dark shrink-0"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 桌面版導覽分頁 -->
+      <nav class="hidden md:flex items-center bg-white border border-[#E5E2DA] p-1 rounded-2xl shadow-sm shrink-0">
+        <button onclick="switchTab('recipes')" id="nav-desk-recipes" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-sage text-white">
+          食譜庫
+        </button>
+        <button onclick="switchTab('menu')" id="nav-desk-menu" class="px-4 py-2 rounded-xl text-sm font-medium transition-all text-gray-600 hover:bg-sage-light flex items-center gap-1.5">
+          今日菜單與採買
+          <span id="desk-menu-badge" class="hidden px-1.5 py-0.5 text-xs bg-terracotta text-white rounded-full">0</span>
+        </button>
+        <button onclick="switchTab('tips')" id="nav-desk-tips" class="px-4 py-2 rounded-xl text-sm font-medium transition-all text-gray-600 hover:bg-sage-light">
+          技法與使用指南
+        </button>
+      </nav>
+
+      <!-- 右上角同步與備份快捷按鈕 -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="refreshFromJSON(true)" title="從 recipes_v2.json 重新同步" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl bg-white border border-[#E5E2DA] text-xs font-semibold text-sage hover:bg-sage-light transition-colors">
+          <svg id="sync-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span class="hidden sm:inline">同步</span>
+        </button>
+        <button onclick="exportJSON()" title="匯出 JSON 備份" class="hidden sm:inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white border border-[#E5E2DA] text-xs font-semibold text-sage hover:bg-sage-light transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+          </svg>
+          匯出
+        </button>
+        <button onclick="triggerImportJSON()" title="匯入 JSON 還原" class="hidden sm:inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white border border-[#E5E2DA] text-xs font-semibold text-charcoal hover:bg-sage-light transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5m0 0L7 8m5-5v12" />
+          </svg>
+          匯入
+        </button>
+        <input type="file" id="import-file-input" accept=".json,application/json" class="hidden" onchange="handleImportJSON(event)" />
+      </div>
+    </div>
+  </header>
+
+  <!-- 離線或讀取提示橫幅 -->
+  <div id="status-banner" class="hidden max-w-6xl w-full mx-auto px-4 sm:px-6 pt-4">
+    <div id="status-banner-inner" class="rounded-2xl px-4 py-3 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2 border"></div>
+  </div>
+
+  <!-- 主內容區 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5">
+
+    <!-- ==================== 分頁 1：食譜庫 ==================== -->
+    <section id="tab-recipes" class="fade-in space-y-5">
+      <!-- 搜尋與狀態列 -->
+      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <div class="relative flex-1">
+          <svg class="w-5 h-5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+          </svg>
+          <input
+            type="text"
+            id="search-input"
+            oninput="renderRecipes()"
+            placeholder="即時搜尋菜名、食材、技巧（例如：石斑魚、蒸蛋、昆布、1%...）"
+            class="w-full pl-11 pr-10 py-3 bg-white border border-[#E5E2DA] rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-sage/35 focus:border-sage shadow-sm"
+          />
+          <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-charcoal p-1" aria-label="清除搜尋">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <div class="flex items-center justify-between sm:justify-end gap-2">
+          <span id="recipe-count" class="text-xs font-semibold text-sage bg-white px-3.5 py-2.5 rounded-xl border border-[#E5E2DA]">載入食譜中…</span>
+          <button onclick="openResetConfirm()" class="text-xs font-medium text-gray-500 hover:text-terracotta px-3 py-2.5 rounded-xl border border-[#E5E2DA] bg-white hover:border-terracotta/40 transition-colors">
+            還原預設
+          </button>
+        </div>
+      </div>
+
+      <!-- 分類篩選標籤（手機可橫向滑動） -->
+      <div id="category-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <!-- 食譜卡片網格 -->
+      <div id="recipe-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+
+      <!-- 空狀態提示 -->
+      <div id="recipe-empty" class="hidden text-center py-16 bg-white rounded-3xl border border-[#E5E2DA] px-4">
+        <div class="text-4xl mb-3">🥣</div>
+        <p id="recipe-empty-title" class="text-base font-bold text-charcoal">找不到符合條件的食譜</p>
+        <p id="recipe-empty-desc" class="text-sm text-gray-500 mt-1">試試看清除搜尋關鍵字，或點選右下角「＋ 新增食譜」</p>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 2：今日菜單與採買 ==================== -->
+    <section id="tab-menu" class="hidden fade-in space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#E5E2DA] card-shadow">
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-charcoal">今日已選菜單</h2>
+            <p class="text-xs text-gray-500 mt-0.5">自動彙整下列食譜所需食材，並依食譜分類為「家中常備」與「新鮮採買」</p>
+          </div>
+          <button onclick="clearTodayMenu()" id="clear-menu-btn" class="text-xs font-semibold text-terracotta hover:bg-terracotta-light px-3 py-2 rounded-xl transition-colors shrink-0">
+            清空菜單
+          </button>
+        </div>
+        <div id="today-menu-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- 自動彙整採買清單 -->
+      <div id="shopping-section" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- 家中常備主食材 -->
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#E5E2DA] card-shadow">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-sage-light text-sage flex items-center justify-center text-lg">🏠</span>
+              <div>
+                <h3 class="text-base font-bold text-charcoal">家中常備主食材</h3>
+                <p class="text-xs text-gray-500">石斑魚、竹午、雞胸肉、全雞、滴雞精、牛小排等</p>
+              </div>
+            </div>
+            <span id="pantry-count" class="text-xs font-bold text-sage bg-sage-light px-2.5 py-1 rounded-full">0</span>
+          </div>
+          <div id="pantry-list" class="space-y-1.5"></div>
+        </div>
+
+        <!-- 新鮮採買配菜／調味 -->
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#E5E2DA] card-shadow">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-terracotta-light text-terracotta flex items-center justify-center text-lg">🛒</span>
+              <div>
+                <h3 class="text-base font-bold text-charcoal">新鮮採買配菜／調味</h3>
+                <p class="text-xs text-gray-500">瓜果、嫩葉菜、蛋、米麵與溫和調味</p>
+              </div>
+            </div>
+            <span id="market-count" class="text-xs font-bold text-terracotta-dark bg-terracotta-light px-2.5 py-1 rounded-full">0</span>
+          </div>
+          <div id="market-list" class="space-y-1.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 3：技法與使用指南 ==================== -->
+    <section id="tab-tips" class="hidden fade-in space-y-6">
+
+      <!-- 置頂：PWA 安裝與跨裝置同步指南 -->
+      <div class="bg-gradient-to-br from-sage to-sage-dark text-white rounded-3xl p-5 sm:p-7 shadow-md space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-white/15 rounded-full text-xs font-semibold">
+            🚀 PWA 類 App 與資料同步指南
+          </span>
+          <span id="tips-version-info" class="text-xs text-white/80 font-medium">版本 v2.0</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold leading-snug">免商店安裝，全螢幕離線瀏覽＋自動同步食譜庫</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+          <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/15">
+            <h3 class="font-bold mb-1.5 flex items-center gap-1.5"><span>📱</span> 加入手機主畫面</h3>
+            <p class="text-xs text-white/90 leading-relaxed">
+              iOS Safari 點底部「分享」→「<strong>加入主畫面</strong>」；Android Chrome 點右上角選單 →「<strong>安裝應用程式</strong>」或點下方安裝按鈕，即可全螢幕使用並支援離線查看。
+            </p>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/15">
+            <h3 class="font-bold mb-1.5 flex items-center gap-1.5"><span>🔄</span> 雲端食譜自動同步</h3>
+            <p class="text-xs text-white/90 leading-relaxed">
+              本 App 直接讀取同目錄的 <code class="bg-black/20 px-1 rounded">recipes_v2.json</code>。未來只要在 GitHub 更新該檔案，手機連網開啟就會自動同步新食譜，且<strong>完整保留</strong>您在本機新增／修改的食譜與採買勾選。
+            </p>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/15">
+            <h3 class="font-bold mb-1.5 flex items-center gap-1.5"><span>💾</span> JSON 備份與還原</h3>
+            <p class="text-xs text-white/90 leading-relaxed">
+              個人自訂食譜、今日菜單與勾選狀態存於本機 <code class="bg-black/20 px-1 rounded">localStorage</code>。換手機或與家人共享時，點「匯出 JSON」傳檔再「匯入還原」即可。
+            </p>
+          </div>
+        </div>
+        <!-- 操作按鈕列 -->
+        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+          <button id="pwa-install-btn" onclick="installPWA()" class="hidden px-4 py-2.5 rounded-xl bg-white text-sage-dark hover:bg-cream text-sm font-bold shadow-sm transition-colors flex items-center gap-1.5">
+            <span>📲</span> 安裝到桌面／主畫面
+          </button>
+          <button onclick="exportJSON()" class="px-4 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white text-sm font-semibold shadow-sm transition-colors flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+            </svg>
+            匯出 JSON 備份
+          </button>
+          <button onclick="triggerImportJSON()" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-sm font-semibold transition-colors flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5m0 0L7 8m5-5v12" />
+            </svg>
+            匯入 JSON 還原
+          </button>
+          <a id="notebooklm-link" href="https://notebook.google.com/notebook/3e3d3c32-d26f-4c0b-ae66-45bbab17e054" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-sm font-semibold transition-colors inline-flex items-center gap-1.5">
+            <span>📓</span> 開啟 NotebookLM 食譜資料庫
+          </a>
+        </div>
+      </div>
+
+      <!-- 個人健康限制紅綠燈（同步自 recipes_v2.json） -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#E5E2DA] card-shadow">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <h3 class="text-lg font-bold text-charcoal flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-red-50 text-red-600 flex items-center justify-center text-base">🛡️</span>
+            術後硬性健康限制（改寫與採買必守）
+          </h3>
+          <span class="text-[11px] font-semibold text-sage bg-sage-light px-2.5 py-1 rounded-full">讀取自 recipes_v2.json</span>
+        </div>
+        <ul id="health-constraints-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-gray-700"></ul>
+      </div>
+
+      <!-- 術後 4 大核心原則 -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#E5E2DA] card-shadow">
+        <h3 class="text-lg font-bold text-charcoal flex items-center gap-2 mb-4">
+          <span class="w-8 h-8 rounded-xl bg-sage-light text-sage flex items-center justify-center text-base">🌿</span>
+          術後調養 4 大核心原則
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-[#F9F8F5] border border-[#E5E2DA]">
+            <h4 class="font-bold text-sage-dark text-sm mb-1.5">1. 低渣軟質防脹氣</h4>
+            <p class="text-xs text-gray-600 leading-relaxed">
+              優先選擇冬瓜、絲瓜、大黃瓜、白蘿蔔、胡蘿蔔、南瓜、嫩莧菜葉與大陸妹嫩葉（<strong>摘除粗硬菜梗</strong>）；暫避竹筍、芹菜、洋蔥、蒜頭、花椰菜、韭菜、菇類與豆漿。
+            </p>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#F9F8F5] border border-[#E5E2DA]">
+            <h4 class="font-bold text-sage-dark text-sm mb-1.5">2. 低脂護膽囊控膽固醇</h4>
+            <p class="text-xs text-gray-600 leading-relaxed">
+              全雞與魚肉去皮、牛小排仔細修除白油且單次控量 3～4 片；燉湯務必<strong>放涼或冷藏後刮除浮油</strong>，減輕膽囊與血脂（總膽固醇 219 mg/dL）負擔。
+            </p>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#F9F8F5] border border-[#E5E2DA]">
+            <h4 class="font-bold text-sage-dark text-sm mb-1.5">3. 湯水分離與細嚼慢嚥</h4>
+            <p class="text-xs text-gray-600 leading-relaxed">
+              湯品建議在<strong>餐前 20 分鐘或餐後 1 小時</strong>飲用，避免邊吃邊喝引起腹脹；每餐七分飽、每口細嚼 20～30 下，少量多餐最舒適。
+            </p>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#F9F8F5] border border-[#E5E2DA]">
+            <h4 class="font-bold text-sage-dark text-sm mb-1.5">4. 嚴禁酒精中藥與高油爆香</h4>
+            <p class="text-xs text-gray-600 leading-relaxed">
+              料理完全不加米酒、紅酒、麻油、當歸、人參、高濃度大豆異黃酮保健品與加工肉品；改用嫩薑絲、番茄果酸或起鍋滴幾滴苦茶油／冷壓橄欖油提香。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 科學料理去雷速查表 -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#E5E2DA] card-shadow overflow-hidden">
+        <h3 class="text-lg font-bold text-charcoal flex items-center gap-2 mb-4">
+          <span class="w-8 h-8 rounded-xl bg-terracotta-light text-terracotta flex items-center justify-center text-base">🧪</span>
+          科學料理去雷速查表
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[540px]">
+            <thead>
+              <tr class="border-b-2 border-[#E5E2DA] text-xs font-bold text-sage-dark bg-sage-light/60">
+                <th class="py-3 px-4 rounded-tl-xl">核心技法</th>
+                <th class="py-3 px-4">黃金比例／條件</th>
+                <th class="py-3 px-4 rounded-tr-xl">關鍵動作與術後優點</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#EFECE6] text-xs sm:text-sm">
+              <tr class="hover:bg-[#F9F8F5]">
+                <td class="py-3.5 px-4 font-bold text-charcoal">1% 鹽醃保水法</td>
+                <td class="py-3.5 px-4 text-terracotta-dark font-semibold">肉重 1% 的鹽（100g : 1g）</td>
+                <td class="py-3.5 px-4 text-gray-600">戳洞斷筋→抹鹽靜置 40～60 分→中心 62°C 起鍋靜置至 65°C→逆紋切片，水潤不柴。</td>
+              </tr>
+              <tr class="hover:bg-[#F9F8F5]">
+                <td class="py-3.5 px-4 font-bold text-charcoal">鏡面蒸蛋比例</td>
+                <td class="py-3.5 px-4 text-terracotta-dark font-semibold">蛋液 : 溫液體 = 1 : 2.2</td>
+                <td class="py-3.5 px-4 text-gray-600">40～50°C 溫液垂直攪拌並過篩，封耐熱保鮮膜戳洞，360W 分段微波或電鍋插筷蒸熟。</td>
+              </tr>
+              <tr class="hover:bg-[#F9F8F5]">
+                <td class="py-3.5 px-4 font-bold text-charcoal">昆布高湯萃取</td>
+                <td class="py-3.5 px-4 text-terracotta-dark font-semibold">昆布 : 水 = 1 : 25（60°C）</td>
+                <td class="py-3.5 px-4 text-gray-600">55～65°C 萃取 1 小時勿超 70°C→冷凍破壁提升 25～30% 鮮味，最後 30 分鐘再下鍋。</td>
+              </tr>
+              <tr class="hover:bg-[#F9F8F5]">
+                <td class="py-3.5 px-4 font-bold text-charcoal">白蘿蔔深削去苦</td>
+                <td class="py-3.5 px-4 text-terracotta-dark font-semibold">米醋 0.5～1% 或洗米水</td>
+                <td class="py-3.5 px-4 text-gray-600">深削至半透明果肉；酸處理保留甜湯底，澱粉吸附法（冷水煮倒掉水）吸汁力極佳。</td>
+              </tr>
+              <tr class="hover:bg-[#F9F8F5]">
+                <td class="py-3.5 px-4 font-bold text-charcoal">蛤蠣零沙吐沙</td>
+                <td class="py-3.5 px-4 text-terracotta-dark font-semibold">3% 鹽水（1L : 30g 鹽）</td>
+                <td class="py-3.5 px-4 text-gray-600">5～20°C 玻璃／陶瓷盆吐沙 1.5～2 小時（淹過 1～2cm），開口即關火蓋鍋悶 2 分鐘。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 右下角浮動「＋ 新增食譜」按鈕 -->
+  <button
+    onclick="openFormModal()"
+    class="fixed right-4 sm:right-6 safe-fab z-40 bg-terracotta hover:bg-terracotta-dark active:scale-95 text-white px-5 py-3.5 rounded-full text-sm font-bold fab-shadow transition-all flex items-center gap-1.5"
+  >
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+    </svg>
+    <span>新增食譜</span>
+  </button>
+
+  <!-- 手機版固定底部導覽列 -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E5E2DA] px-2 pt-2 safe-bottom-nav flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+    <button onclick="switchTab('recipes')" id="nav-mob-recipes" class="flex flex-col items-center gap-1 px-4 py-1.5 rounded-2xl text-sage font-bold">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+      </svg>
+      <span class="text-[11px]">食譜庫</span>
+    </button>
+    <button onclick="switchTab('menu')" id="nav-mob-menu" class="relative flex flex-col items-center gap-1 px-4 py-1.5 rounded-2xl text-gray-500 font-medium">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+      </svg>
+      <span id="mob-menu-badge" class="hidden absolute top-0.5 right-3 min-w-[16px] h-4 px-1 bg-terracotta text-white text-[10px] font-bold rounded-full flex items-center justify-center">0</span>
+      <span class="text-[11px]">今日菜單</span>
+    </button>
+    <button onclick="switchTab('tips')" id="nav-mob-tips" class="flex flex-col items-center gap-1 px-4 py-1.5 rounded-2xl text-gray-500 font-medium">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span class="text-[11px]">技法指南</span>
+    </button>
+  </nav>
+
+  <!-- ==================== 食譜詳情 Modal ==================== -->
+  <div id="detail-modal" onclick="if(event.target===this) closeDetailModal()" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-[#F9F8F5] w-full sm:max-w-2xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl overflow-hidden flex flex-col shadow-2xl">
+      <div class="bg-white px-5 py-4 border-b border-[#E5E2DA] flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 mb-1 flex-wrap">
+            <span id="detail-category" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sage-light text-sage">分類</span>
+            <span id="detail-badge" class="hidden inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-terracotta-light text-terracotta-dark">自訂</span>
+          </div>
+          <h2 id="detail-title" class="text-lg sm:text-xl font-bold text-charcoal leading-snug">菜名</h2>
+        </div>
+        <button onclick="closeDetailModal()" class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500 shrink-0" aria-label="關閉">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <!-- 家中常備主食材 -->
+        <div id="detail-home-box" class="bg-white rounded-2xl p-4 sm:p-5 border border-[#E5E2DA]">
+          <h3 class="text-sm font-bold text-sage-dark mb-2.5 flex items-center gap-1.5">
+            <span>🏠</span> 家中常備主食材
+          </h3>
+          <ul id="detail-home-ingredients" class="space-y-1.5 text-sm text-gray-700 leading-relaxed"></ul>
+        </div>
+
+        <!-- 新鮮採買配菜／調味 -->
+        <div id="detail-buy-box" class="bg-white rounded-2xl p-4 sm:p-5 border border-[#E5E2DA]">
+          <h3 class="text-sm font-bold text-terracotta-dark mb-2.5 flex items-center gap-1.5">
+            <span>🛒</span> 新鮮採買配菜／調味
+          </h3>
+          <ul id="detail-buy-ingredients" class="space-y-1.5 text-sm text-gray-700 leading-relaxed"></ul>
+        </div>
+
+        <!-- 詳細料理步驟 -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-[#E5E2DA]">
+          <h3 class="text-sm font-bold text-sage-dark mb-3 flex items-center gap-1.5">
+            <span>👩‍🍳</span> 詳細料理步驟
+          </h3>
+          <ol id="detail-steps" class="space-y-2.5 text-sm text-gray-700 leading-relaxed"></ol>
+        </div>
+
+        <!-- 術後排雷／營養亮點 -->
+        <div id="detail-tip-box" class="bg-terracotta-light/80 border border-terracotta/25 rounded-2xl p-4">
+          <h3 class="text-sm font-bold text-terracotta-dark mb-1 flex items-center gap-1.5">
+            <span>✨</span> 術後排雷／營養亮點
+          </h3>
+          <p id="detail-tip" class="text-sm text-charcoal leading-relaxed"></p>
+        </div>
+      </div>
+
+      <div class="bg-white px-5 py-3.5 border-t border-[#E5E2DA] flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="openEditFromDetail()" class="px-3.5 py-2.5 rounded-xl bg-sage-light text-sage-dark hover:bg-sage hover:text-white text-sm font-semibold transition-colors">
+            編輯內容
+          </button>
+          <button id="detail-revert-btn" onclick="revertEditedRecipe()" class="hidden px-3 py-2.5 rounded-xl bg-amber-50 text-amber-700 hover:bg-amber-100 text-xs font-semibold transition-colors">
+            還原此道原版
+          </button>
+          <button onclick="openDeleteConfirm()" class="px-3.5 py-2.5 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 text-sm font-semibold transition-colors">
+            刪除
+          </button>
+        </div>
+        <button id="detail-toggle-menu" onclick="toggleMenuFromDetail()" class="px-4 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-sm">
+          加入今日菜單
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 新增 / 編輯食譜 Modal ==================== -->
+  <div id="form-modal" onclick="if(event.target===this) closeFormModal()" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45 backdrop-blur-sm p-0 sm:p-4">
+    <form onsubmit="saveRecipe(event)" class="bg-[#F9F8F5] w-full sm:max-w-xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl overflow-hidden flex flex-col shadow-2xl">
+      <div class="bg-white px-5 py-4 border-b border-[#E5E2DA] flex items-center justify-between">
+        <h2 id="form-modal-title" class="text-lg font-bold text-charcoal">＋ 新增食譜</h2>
+        <button type="button" onclick="closeFormModal()" class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500" aria-label="關閉">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <input type="hidden" id="form-id" />
+
+        <div class="bg-sage-light/70 border border-sage/20 rounded-2xl px-3.5 py-2.5 text-[11px] text-sage-dark leading-relaxed">
+          🛡️ 提醒：新增或修改請遵守<strong>無酒、無中藥進補、低渣軟質、去皮修油、避開洋蔥/蒜頭/豆漿/粗硬纖維</strong>原則。
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-charcoal mb-1.5">菜名 <span class="text-terracotta">*</span></label>
+          <input type="text" id="form-title" required placeholder="例如：薑絲冬瓜蒸石斑魚" class="w-full px-3.5 py-2.5 bg-white border border-[#E5E2DA] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sage/35" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-charcoal mb-1.5">主食材分類 <span class="text-terracotta">*</span></label>
+          <select id="form-category" class="w-full px-3.5 py-2.5 bg-white border border-[#E5E2DA] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sage/35"></select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-charcoal mb-1.5">🏠 家中常備主食材（每行一項，無則留空）</label>
+          <textarea id="form-home-ingredients" rows="2" placeholder="例如：&#10;石斑魚片 150g（去皮去刺）" class="w-full px-3.5 py-2.5 bg-white border border-[#E5E2DA] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sage/35"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-charcoal mb-1.5">🛒 新鮮採買配菜／調味（每行一項）</label>
+          <textarea id="form-buy-ingredients" rows="3" placeholder="例如：&#10;冬瓜 100g（去皮切0.5cm薄片）&#10;嫩薑絲 5g&#10;醬油 1小匙" class="w-full px-3.5 py-2.5 bg-white border border-[#E5E2DA] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sage/35"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-charcoal mb-1.5">詳細料理步驟（每行一步）<span class="text-terracotta">*</span></label>
+          <textarea id="form-steps" rows="4" required placeholder="深盤底鋪滿去皮冬瓜薄片，放上石斑魚片與嫩薑絲。&#10;淋上醬油與開水，電鍋外鍋 1 杯水蒸約 10～12 分鐘。" class="w-full px-3.5 py-2.5 bg-white border border-[#E5E2DA] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sage/35"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-charcoal mb-1.5">術後排雷／營養亮點</label>
+          <textarea id="form-tip" rows="2" placeholder="例如：蒸煮無油煙，冬瓜屬極安全的低渣瓜果。" class="w-full px-3.5 py-2.5 bg-white border border-[#E5E2DA] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sage/35"></textarea>
+        </div>
+      </div>
+
+      <div class="bg-white px-5 py-3.5 border-t border-[#E5E2DA] flex items-center justify-end gap-2">
+        <button type="button" onclick="closeFormModal()" class="px-4 py-2.5 rounded-xl border border-[#E5E2DA] text-sm font-medium text-gray-600 hover:bg-gray-50">取消</button>
+        <button type="submit" class="px-5 py-2.5 rounded-xl bg-sage hover:bg-sage-dark text-white text-sm font-semibold shadow-sm transition-colors">儲存食譜</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ==================== 自訂確認視窗 Modal ==================== -->
+  <div id="confirm-modal" onclick="if(event.target===this) closeConfirmModal()" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/45 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl text-center">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-terracotta-light text-terracotta flex items-center justify-center text-2xl mb-3">⚠️</div>
+      <h3 id="confirm-title" class="text-lg font-bold text-charcoal">確認操作</h3>
+      <p id="confirm-message" class="text-sm text-gray-600 mt-1.5 leading-relaxed"></p>
+      <div class="flex items-center justify-center gap-2.5 mt-5">
+        <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl border border-[#E5E2DA] text-sm font-medium text-gray-600 hover:bg-gray-50">取消</button>
+        <button id="confirm-ok-btn" class="flex-1 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white text-sm font-semibold shadow-sm">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕提示 Toast -->
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[70] bg-charcoal text-white px-4 py-2.5 rounded-2xl text-sm font-medium shadow-lg transition-all max-w-[90vw] text-center"></div>
+
+  <script>
+    const RECIPES_JSON_URL = './recipes_v2.json';
+
+    const STORAGE_KEYS = {
+      baseCache: 'postop_base_cache_v2',      // 最近一次從 recipes_v2.json 讀取的快取
+      overrides: 'postop_overrides_v2',       // 使用者本機自訂：{ custom: [], edited: {}, deleted: [] }
+      menu: 'postop_menu_v2',                 // 今日菜單 recipe IDs
+      checked: 'postop_checked_v2',           // 採買清單勾選狀態
+      legacyRecipes: 'postop_recipes_v2',     // 舊版單頁 HTML 的相容 key
+    };
+
+    const PREFERRED_CATEGORIES = [
+      '石斑魚',
+      '竹午／午仔魚',
+      '雞胸肉',
+      '全雞',
+      '滴雞精',
+      '牛小排肉',
+      '核心技法／其他'
+    ];
+
+    const PANTRY_KEYWORDS = ['石斑魚', '竹午', '午仔魚', '雞胸', '全雞', '雞肉', '滴雞精', '牛小排', '牛肉', '牛腱', '里肌', '清雞湯', '雞湯'];
+
+    const DEFAULT_CONSTRAINTS = [
+      '管腔 A 型乳癌術後：高生物價蛋白修復、嚴禁酒精與中藥進補、避開高濃度大豆異黃酮保健品',
+      '嚴重腸沾黏：低渣、軟質、少量多餐、嚴禁粗硬纖維與黏性糯米、帶皮帶籽水果',
+      '易脹氣體質：避開豆漿/黃豆/毛豆/黑豆/洋蔥/蒜頭/花椰菜/韭菜，遵守湯水分離',
+      '總膽固醇偏高與護膽囊：限制飽和脂肪，去皮修油、放涼撈浮油、少油蒸煮'
+    ];
+
+    // 執行期狀態
+    let basePayload = {
+      version: '2.0',
+      updatedAt: '',
+      sources: {
+        recipeNotebookUrl: 'https://notebook.google.com/notebook/3e3d3c32-d26f-4c0b-ae66-45bbab17e054',
+        healthConstraints: DEFAULT_CONSTRAINTS
+      },
+      recipes: []
+    };
+    let overrides = { custom: [], edited: {}, deleted: [] };
+    let recipes = [];
+    let todayMenuIds = [];
+    let checkedItems = {};
+    let currentCategory = '全部';
+    let currentDetailId = null;
+    let confirmCallback = null;
+    let deferredInstallPrompt = null;
+
+    // 安全跳脫 HTML，避免輸入特殊字元破壞版面
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // 正規化單筆食譜（完整相容 recipes_v2.json 與舊版備份格式）
+    function normalizeRecipe(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      let homeIngredients = Array.isArray(raw.homeIngredients)
+        ? raw.homeIngredients.map(s => String(s).trim()).filter(Boolean)
+        : null;
+      let buyIngredients = Array.isArray(raw.buyIngredients)
+        ? raw.buyIngredients.map(s => String(s).trim()).filter(Boolean)
+        : null;
+
+      // 若是舊版單一 ingredients 陣列，自動依關鍵字分流
+      if (homeIngredients === null && buyIngredients === null) {
+        const legacyList = Array.isArray(raw.ingredients)
+          ? raw.ingredients.map(s => String(s).trim()).filter(Boolean)
+          : [];
+        homeIngredients = [];
+        buyIngredients = [];
+        legacyList.forEach(item => {
+          if (PANTRY_KEYWORDS.some(k => item.includes(k))) {
+            homeIngredients.push(item);
+          } else {
+            buyIngredients.push(item);
+          }
+        });
+      }
+
+      return {
+        id: String(raw.id || ('custom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+        category: String(raw.category || '核心技法／其他').trim(),
+        title: String(raw.title || '未命名食譜').trim(),
+        homeIngredients: homeIngredients || [],
+        buyIngredients: buyIngredients || [],
+        steps: Array.isArray(raw.steps) ? raw.steps.map(s => String(s).trim()).filter(Boolean) : [],
+        tip: String(raw.tip ?? raw.note ?? '').trim()
+      };
+    }
+
+    // 載入 localStorage 本機狀態（自訂新增/編輯/刪除、今日菜單、勾選狀態、快取）
+    function loadLocalState() {
+      try {
+        const savedBase = localStorage.getItem(STORAGE_KEYS.baseCache);
+        if (savedBase) {
+          const parsed = JSON.parse(savedBase);
+          if (parsed && Array.isArray(parsed.recipes)) {
+            basePayload = {
+              version: parsed.version || '2.0',
+              updatedAt: parsed.updatedAt || '',
+              sources: parsed.sources || basePayload.sources,
+              recipes: parsed.recipes.map(normalizeRecipe).filter(Boolean)
+            };
+          }
+        }
+
+        const savedOverrides = localStorage.getItem(STORAGE_KEYS.overrides);
+        if (savedOverrides) {
+          const parsed = JSON.parse(savedOverrides);
+          overrides = {
+            custom: Array.isArray(parsed.custom) ? parsed.custom.map(normalizeRecipe).filter(Boolean) : [],
+            edited: parsed.edited && typeof parsed.edited === 'object' ? parsed.edited : {},
+            deleted: Array.isArray(parsed.deleted) ? parsed.deleted : []
+          };
+          // 正規化 edited 裡的每一筆
+          Object.keys(overrides.edited).forEach(k => {
+            const norm = normalizeRecipe(overrides.edited[k]);
+            if (norm) overrides.edited[k] = norm;
+            else delete overrides.edited[k];
+          });
+        } else {
+          // 若是第一次從舊版 v2_0.html 升級，遷移其自訂新增的 custom_ 食譜
+          const legacyRaw = localStorage.getItem(STORAGE_KEYS.legacyRecipes);
+          if (legacyRaw) {
+            const legacyList = JSON.parse(legacyRaw);
+            if (Array.isArray(legacyList)) {
+              const legacyCustom = legacyList
+                .filter(r => r && String(r.id || '').startsWith('custom_'))
+                .map(normalizeRecipe)
+                .filter(Boolean);
+              if (legacyCustom.length > 0) {
+                overrides.custom = legacyCustom;
+                saveOverrides();
+              }
+            }
+          }
+        }
+
+        const savedMenu = localStorage.getItem(STORAGE_KEYS.menu);
+        todayMenuIds = savedMenu ? JSON.parse(savedMenu) : [];
+        if (!Array.isArray(todayMenuIds)) todayMenuIds = [];
+
+        const savedChecked = localStorage.getItem(STORAGE_KEYS.checked);
+        checkedItems = savedChecked ? JSON.parse(savedChecked) : {};
+        if (!checkedItems || typeof checkedItems !== 'object') checkedItems = {};
+      } catch (e) {
+        console.warn('讀取 localStorage 發生錯誤，已重置本機暫存', e);
+      }
+    }
+
+    function saveBaseCache() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.baseCache, JSON.stringify(basePayload));
+      } catch (e) {
+        console.warn('無法寫入 baseCache', e);
+      }
+    }
+
+    function saveOverrides() {
+      localStorage.setItem(STORAGE_KEYS.overrides, JSON.stringify(overrides));
+    }
+
+    function saveMenuAndChecked() {
+      localStorage.setItem(STORAGE_KEYS.menu, JSON.stringify(todayMenuIds));
+      localStorage.setItem(STORAGE_KEYS.checked, JSON.stringify(checkedItems));
+      updateMenuBadges();
+    }
+
+    // 合併 recipes_v2.json 基礎資料與本機自訂覆寫
+    function rebuildMergedRecipes() {
+      const deletedSet = new Set(overrides.deleted);
+      const mergedBase = basePayload.recipes
+        .filter(r => !deletedSet.has(r.id))
+        .map(r => {
+          if (overrides.edited[r.id]) {
+            return { ...overrides.edited[r.id], _source: 'edited' };
+          }
+          return { ...r, _source: 'base' };
+        });
+
+      const mergedCustom = overrides.custom.map(r => ({ ...r, _source: 'custom' }));
+      recipes = [...mergedCustom, ...mergedBase];
+      updateMenuBadges();
+      renderMetadata();
+      renderCategoryFilters();
+      renderFormCategoryOptions();
+      renderRecipes();
+      if (!document.getElementById('tab-menu').classList.contains('hidden')) {
+        renderMenuTab();
+      }
+    }
+
+    // 直接讀取同目錄下的 recipes_v2.json
+    async function refreshFromJSON(manualTrigger = false) {
+      const syncIcon = document.getElementById('sync-icon');
+      if (syncIcon) syncIcon.classList.add('animate-spin');
+
+      try {
+        const res = await fetch(RECIPES_JSON_URL, { cache: 'no-cache' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data || !Array.isArray(data.recipes)) {
+          throw new Error('recipes_v2.json 格式不正確');
+        }
+
+        const prevCount = basePayload.recipes.length;
+        const prevUpdated = basePayload.updatedAt;
+
+        basePayload = {
+          version: String(data.version || '2.0'),
+          updatedAt: String(data.updatedAt || ''),
+          sources: {
+            recipeNotebookUrl: data.sources?.recipeNotebookUrl || basePayload.sources.recipeNotebookUrl,
+            healthConstraints: Array.isArray(data.sources?.healthConstraints) && data.sources.healthConstraints.length > 0
+              ? data.sources.healthConstraints
+              : DEFAULT_CONSTRAINTS
+          },
+          recipes: data.recipes.map(normalizeRecipe).filter(Boolean)
+        };
+
+        saveBaseCache();
+        rebuildMergedRecipes();
+        setSyncStatus('online', `已同步 recipes_v2.json（${basePayload.recipes.length} 道）`);
+        hideStatusBanner();
+
+        if (manualTrigger) {
+          showToast(`已同步最新 recipes_v2.json（共 ${basePayload.recipes.length} 道基礎食譜）`);
+        } else if (prevCount > 0 && (prevCount !== basePayload.recipes.length || prevUpdated !== basePayload.updatedAt)) {
+          showToast(`食譜庫已自動更新至 ${basePayload.updatedAt || '最新版本'}！`);
+        }
+      } catch (err) {
+        console.warn('讀取 recipes_v2.json 失敗：', err);
+        rebuildMergedRecipes();
+
+        const isFileProtocol = window.location.protocol === 'file:';
+        if (basePayload.recipes.length > 0) {
+          setSyncStatus('offline', '離線快取模式');
+          showStatusBanner(
+            'amber',
+            '📡 目前使用本機離線快取瀏覽食譜，連網後將自動同步最新的 recipes_v2.json。'
+          );
+          if (manualTrigger) showToast('目前離線，已顯示本機快取食譜');
+        } else if (isFileProtocol) {
+          setSyncStatus('offline', '本機檔案受限');
+          showStatusBanner(
+            'amber',
+            '⚠️ 瀏覽器安全政策會阻擋直接雙擊 HTML 讀取同目錄 JSON。請部署到 GitHub Pages（或使用本機伺服器）開啟，或先點右側手動載入 recipes_v2.json：',
+            '<button onclick="triggerImportJSON()" class="px-3 py-1.5 rounded-xl bg-terracotta text-white text-xs font-bold shrink-0">選擇 recipes_v2.json</button>'
+          );
+        } else {
+          setSyncStatus('offline', '尚未讀取食譜庫');
+          showStatusBanner(
+            'red',
+            '⚠️ 無法讀取同目錄的 recipes_v2.json，請確認檔案是否存在於同一資料夾中，並重試同步。',
+            '<button onclick="refreshFromJSON(true)" class="px-3 py-1.5 rounded-xl bg-sage text-white text-xs font-bold shrink-0">重試</button>'
+          );
+        }
+      } finally {
+        if (syncIcon) syncIcon.classList.remove('animate-spin');
+      }
+    }
+
+    function setSyncStatus(mode, text) {
+      const pill = document.getElementById('sync-status-pill');
+      if (!pill) return;
+      pill.textContent = mode === 'online' ? `● ${text}` : `○ ${text}`;
+      pill.className = mode === 'online'
+        ? 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sage-light text-sage-dark shrink-0'
+        : 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 shrink-0';
+    }
+
+    function showStatusBanner(tone, message, actionHtml = '') {
+      const banner = document.getElementById('status-banner');
+      const inner = document.getElementById('status-banner-inner');
+      const toneClass = tone === 'red'
+        ? 'bg-red-50 border-red-200 text-red-800'
+        : 'bg-amber-50 border-amber-200 text-amber-900';
+      inner.className = `rounded-2xl px-4 py-3 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2 border ${toneClass}`;
+      inner.innerHTML = `<span class="leading-relaxed">${message}</span>${actionHtml}`;
+      banner.classList.remove('hidden');
+    }
+
+    function hideStatusBanner() {
+      document.getElementById('status-banner').classList.add('hidden');
+    }
+
+    // 渲染版本號、更新日期、NotebookLM 連結與硬性健康限制
+    function renderMetadata() {
+      const verText = `v${basePayload.version || '2.0'}`;
+      document.getElementById('app-version-badge').textContent = verText;
+      document.getElementById('app-updated-date').textContent = basePayload.updatedAt
+        ? `更新 ${basePayload.updatedAt}`
+        : '';
+      document.getElementById('tips-version-info').textContent = basePayload.updatedAt
+        ? `版本 ${verText}（更新日期 ${basePayload.updatedAt}）`
+        : `版本 ${verText}`;
+
+      const nbLink = document.getElementById('notebooklm-link');
+      if (nbLink && basePayload.sources?.recipeNotebookUrl) {
+        nbLink.href = basePayload.sources.recipeNotebookUrl;
+      }
+
+      const listEl = document.getElementById('health-constraints-list');
+      const constraints = basePayload.sources?.healthConstraints || DEFAULT_CONSTRAINTS;
+      listEl.innerHTML = constraints.map((item, idx) => `
+        <li class="p-3.5 rounded-2xl bg-[#F9F8F5] border border-[#E5E2DA] flex items-start gap-2.5 leading-relaxed">
+          <span class="w-5 h-5 rounded-full bg-terracotta text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+          <span>${escapeHtml(item)}</span>
+        </li>
+      `).join('');
+    }
+
+    function getAllCategories() {
+      const set = new Set(PREFERRED_CATEGORIES);
+      recipes.forEach(r => { if (r.category) set.add(r.category); });
+      return ['全部', ...Array.from(set)];
+    }
+
+    function renderFormCategoryOptions() {
+      const select = document.getElementById('form-category');
+      const currentVal = select.value;
+      const cats = getAllCategories().filter(c => c !== '全部');
+      select.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (currentVal && cats.includes(currentVal)) select.value = currentVal;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    // 切換分頁
+    function switchTab(tab) {
+      ['recipes', 'menu', 'tips'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const deskBtn = document.getElementById(`nav-desk-${t}`);
+        if (deskBtn) {
+          deskBtn.className = t === tab
+            ? 'px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-sage text-white flex items-center gap-1.5'
+            : 'px-4 py-2 rounded-xl text-sm font-medium transition-all text-gray-600 hover:bg-sage-light flex items-center gap-1.5';
+        }
+        const mobBtn = document.getElementById(`nav-mob-${t}`);
+        if (mobBtn) {
+          mobBtn.className = t === tab
+            ? 'relative flex flex-col items-center gap-1 px-4 py-1.5 rounded-2xl text-sage font-bold'
+            : 'relative flex flex-col items-center gap-1 px-4 py-1.5 rounded-2xl text-gray-500 font-medium';
+        }
+      });
+      if (tab === 'menu') renderMenuTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateMenuBadges() {
+      const validIds = new Set(recipes.map(r => r.id));
+      // 只有在基礎資料已載入時才清理不存在的 ID，避免離線初次啟動誤清
+      if (recipes.length > 0) {
+        todayMenuIds = todayMenuIds.filter(id => validIds.has(id));
+      }
+      const count = todayMenuIds.length;
+      const deskBadge = document.getElementById('desk-menu-badge');
+      const mobBadge = document.getElementById('mob-menu-badge');
+      if (count > 0) {
+        deskBadge.textContent = count;
+        mobBadge.textContent = count;
+        deskBadge.classList.remove('hidden');
+        mobBadge.classList.remove('hidden');
+      } else {
+        deskBadge.classList.add('hidden');
+        mobBadge.classList.add('hidden');
+      }
+    }
+
+    // 渲染分類篩選標籤
+    function renderCategoryFilters() {
+      const container = document.getElementById('category-filters');
+      const categories = getAllCategories();
+      if (!categories.includes(currentCategory)) currentCategory = '全部';
+
+      container.innerHTML = categories.map(cat => {
+        const active = cat === currentCategory;
+        const count = cat === '全部' ? recipes.length : recipes.filter(r => r.category === cat).length;
+        const encodedCat = encodeURIComponent(cat);
+        return `
+          <button
+            onclick="selectCategory(decodeURIComponent('${encodedCat}'))"
+            class="shrink-0 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-medium transition-all border flex items-center gap-1.5 ${
+              active
+                ? 'bg-sage text-white border-sage shadow-sm'
+                : 'bg-white text-gray-600 border-[#E5E2DA] hover:border-sage-mid'
+            }"
+          >
+            <span>${escapeHtml(cat)}</span>
+            <span class="text-[11px] px-1.5 py-0.2 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-[#F0EDE6] text-gray-500'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      currentCategory = cat;
+      renderCategoryFilters();
+      renderRecipes();
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      renderRecipes();
+    }
+
+    // 渲染食譜卡片列表
+    function renderRecipes() {
+      const input = document.getElementById('search-input');
+      const query = input.value.trim().toLowerCase();
+      document.getElementById('clear-search-btn').classList.toggle('hidden', !query);
+
+      const filtered = recipes.filter(r => {
+        const matchCat = currentCategory === '全部' || r.category === currentCategory;
+        const allIngs = [...r.homeIngredients, ...r.buyIngredients];
+        const matchQuery = !query ||
+          r.title.toLowerCase().includes(query) ||
+          r.category.toLowerCase().includes(query) ||
+          allIngs.some(i => i.toLowerCase().includes(query)) ||
+          r.steps.some(s => s.toLowerCase().includes(query)) ||
+          (r.tip && r.tip.toLowerCase().includes(query));
+        return matchCat && matchQuery;
+      });
+
+      document.getElementById('recipe-count').textContent = `共 ${filtered.length} 道食譜`;
+      const grid = document.getElementById('recipe-grid');
+      const empty = document.getElementById('recipe-empty');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(r => {
+        const inMenu = todayMenuIds.includes(r.id);
+        const encodedId = encodeURIComponent(r.id);
+        const preview = r.tip || [...r.homeIngredients, ...r.buyIngredients].slice(0, 3).join('、');
+        const sourceBadge = r._source === 'custom'
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-terracotta-light text-terracotta-dark">自訂新增</span>'
+          : r._source === 'edited'
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">本機已修改</span>'
+            : '';
+
+        return `
+          <article class="bg-white rounded-3xl p-5 border border-[#E5E2DA] card-shadow flex flex-col justify-between transition-transform hover:-translate-y-0.5">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sage-light text-sage-dark">${escapeHtml(r.category)}</span>
+                <div class="flex items-center gap-1.5">
+                  ${sourceBadge}
+                  <span class="text-[11px] text-gray-400 font-medium">${r.homeIngredients.length + r.buyIngredients.length} 項食材</span>
+                </div>
+              </div>
+
+              <h3 onclick="openDetailModal(decodeURIComponent('${encodedId}'))" class="text-base sm:text-lg font-bold text-charcoal cursor-pointer hover:text-sage transition-colors leading-snug mb-2">
+                ${escapeHtml(r.title)}
+              </h3>
+
+              <p class="text-xs text-gray-500 leading-relaxed line-clamp-2 mb-4">
+                ${escapeHtml(preview)}
+              </p>
+            </div>
+
+            <div class="flex items-center gap-2 pt-3 border-t border-[#F0EDE6]">
+              <button
+                onclick="openDetailModal(decodeURIComponent('${encodedId}'))"
+                class="py-2.5 px-3.5 rounded-xl bg-sage-light text-sage-dark hover:bg-sage hover:text-white text-xs font-semibold transition-colors shrink-0"
+              >
+                查看／編輯
+              </button>
+              <button
+                onclick="toggleMenu(decodeURIComponent('${encodedId}'))"
+                class="flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1 ${
+                  inMenu
+                    ? 'bg-terracotta text-white shadow-sm'
+                    : 'bg-terracotta-light text-terracotta-dark hover:bg-terracotta hover:text-white'
+                }"
+              >
+                ${inMenu ? '✓ 已在今日菜單' : '＋ 加入今日菜單'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleMenu(id) {
+      const idx = todayMenuIds.indexOf(id);
+      if (idx > -1) {
+        todayMenuIds.splice(idx, 1);
+        showToast('已從今日菜單移除');
+      } else {
+        todayMenuIds.push(id);
+        showToast('已加入今日菜單');
+      }
+      saveMenuAndChecked();
+      renderRecipes();
+      if (!document.getElementById('tab-menu').classList.contains('hidden')) {
+        renderMenuTab();
+      }
+    }
+
+    // 渲染今日菜單與自動採買清單
+    function renderMenuTab() {
+      const selected = todayMenuIds.map(id => recipes.find(r => r.id === id)).filter(Boolean);
+      const listEl = document.getElementById('today-menu-list');
+      const shoppingSec = document.getElementById('shopping-section');
+      const clearBtn = document.getElementById('clear-menu-btn');
+
+      if (selected.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-8 bg-[#F9F8F5] rounded-2xl border border-dashed border-[#D5CFC4]">
+            <p class="text-sm font-semibold text-gray-600">目前尚未加入任何今日菜單</p>
+            <button onclick="switchTab('recipes')" class="mt-3 px-4 py-2 rounded-xl bg-sage text-white text-xs font-semibold hover:bg-sage-dark">前往食譜庫挑選</button>
+          </div>
+        `;
+        shoppingSec.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+        return;
+      }
+
+      shoppingSec.classList.remove('hidden');
+      clearBtn.classList.remove('hidden');
+
+      listEl.innerHTML = selected.map(r => {
+        const encodedId = encodeURIComponent(r.id);
+        return `
+          <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#F9F8F5] border border-[#E5E2DA]">
+            <div onclick="openDetailModal(decodeURIComponent('${encodedId}'))" class="min-w-0 cursor-pointer flex-1">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sage-light text-sage-dark">${escapeHtml(r.category)}</span>
+              </div>
+              <p class="text-sm font-bold text-charcoal truncate">${escapeHtml(r.title)}</p>
+            </div>
+            <button onclick="toggleMenu(decodeURIComponent('${encodedId}'))" class="shrink-0 text-xs font-semibold text-gray-400 hover:text-red-500 px-2.5 py-1.5 rounded-xl hover:bg-white transition-colors">
+              移除
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      const pantryMap = new Map();
+      const marketMap = new Map();
+
+      selected.forEach(r => {
+        r.homeIngredients.forEach(raw => {
+          const clean = raw.trim();
+          if (!clean) return;
+          if (!pantryMap.has(clean)) pantryMap.set(clean, []);
+          pantryMap.get(clean).push(r.title);
+        });
+        r.buyIngredients.forEach(raw => {
+          const clean = raw.trim();
+          if (!clean) return;
+          if (!marketMap.has(clean)) marketMap.set(clean, []);
+          marketMap.get(clean).push(r.title);
+        });
+      });
+
+      const countChecked = (map, prefix) => {
+        let done = 0;
+        map.forEach((_, ing) => {
+          if (checkedItems[`${prefix}:${ing}`] || checkedItems[ing]) done++;
+        });
+        return done;
+      };
+
+      const pantryDone = countChecked(pantryMap, 'home');
+      const marketDone = countChecked(marketMap, 'buy');
+      document.getElementById('pantry-count').textContent = pantryMap.size > 0 ? `${pantryDone}/${pantryMap.size}` : '0';
+      document.getElementById('market-count').textContent = marketMap.size > 0 ? `${marketDone}/${marketMap.size}` : '0';
+
+      const renderList = (map, containerId, prefix) => {
+        const el = document.getElementById(containerId);
+        if (map.size === 0) {
+          el.innerHTML = `<p class="text-xs text-gray-400 py-2">無此類別食材</p>`;
+          return;
+        }
+        el.innerHTML = Array.from(map.entries()).map(([ing, fromTitles]) => {
+          const key = `${prefix}:${ing}`;
+          const checked = !!(checkedItems[key] || checkedItems[ing]);
+          const encodedKey = encodeURIComponent(key);
+          const encodedLegacy = encodeURIComponent(ing);
+          return `
+            <label class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-[#F9F8F5] cursor-pointer transition-colors">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck(decodeURIComponent('${encodedKey}'), decodeURIComponent('${encodedLegacy}'))" class="mt-0.5 w-4 h-4 accent-sage rounded cursor-pointer shrink-0" />
+              <div class="min-w-0 flex-1">
+                <p class="text-sm leading-snug ${checked ? 'line-through text-gray-400' : 'text-charcoal font-medium'}">${escapeHtml(ing)}</p>
+                <p class="text-[11px] text-gray-400 truncate mt-0.5">用於：${escapeHtml(fromTitles.join('、'))}</p>
+              </div>
+            </label>
+          `;
+        }).join('');
+      };
+
+      renderList(pantryMap, 'pantry-list', 'home');
+      renderList(marketMap, 'market-list', 'buy');
+    }
+
+    function toggleCheck(key, legacyKey) {
+      const next = !(checkedItems[key] || checkedItems[legacyKey]);
+      checkedItems[key] = next;
+      delete checkedItems[legacyKey];
+      saveMenuAndChecked();
+      renderMenuTab();
+    }
+
+    function clearTodayMenu() {
+      showConfirm('清空今日菜單', '確定要移除所有已選的今日菜單與採買勾選狀態嗎？', () => {
+        todayMenuIds = [];
+        checkedItems = {};
+        saveMenuAndChecked();
+        renderMenuTab();
+        renderRecipes();
+        showToast('已清空今日菜單');
+      });
+    }
+
+    // 食譜詳情 Modal
+    function openDetailModal(id) {
+      const r = recipes.find(item => item.id === id);
+      if (!r) return;
+      currentDetailId = id;
+
+      document.getElementById('detail-category').textContent = r.category;
+      document.getElementById('detail-title').textContent = r.title;
+
+      const badge = document.getElementById('detail-badge');
+      const revertBtn = document.getElementById('detail-revert-btn');
+      if (r._source === 'custom') {
+        badge.textContent = '自訂新增';
+        badge.className = 'inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-terracotta-light text-terracotta-dark';
+        revertBtn.classList.add('hidden');
+      } else if (r._source === 'edited') {
+        badge.textContent = '本機已修改';
+        badge.className = 'inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+        revertBtn.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+        revertBtn.classList.add('hidden');
+      }
+
+      const homeBox = document.getElementById('detail-home-box');
+      if (r.homeIngredients.length > 0) {
+        homeBox.classList.remove('hidden');
+        document.getElementById('detail-home-ingredients').innerHTML = r.homeIngredients
+          .map(i => `<li class="flex items-start gap-2"><span class="text-sage font-bold mt-0.5">•</span><span>${escapeHtml(i)}</span></li>`).join('');
+      } else {
+        homeBox.classList.add('hidden');
+      }
+
+      const buyBox = document.getElementById('detail-buy-box');
+      if (r.buyIngredients.length > 0) {
+        buyBox.classList.remove('hidden');
+        document.getElementById('detail-buy-ingredients').innerHTML = r.buyIngredients
+          .map(i => `<li class="flex items-start gap-2"><span class="text-terracotta font-bold mt-0.5">•</span><span>${escapeHtml(i)}</span></li>`).join('');
+      } else {
+        buyBox.classList.add('hidden');
+      }
+
+      document.getElementById('detail-steps').innerHTML = r.steps
+        .map((s, idx) => `<li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-sage text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span><span>${escapeHtml(s)}</span></li>`).join('');
+
+      const tipBox = document.getElementById('detail-tip-box');
+      if (r.tip && r.tip.trim()) {
+        tipBox.classList.remove('hidden');
+        document.getElementById('detail-tip').textContent = r.tip;
+      } else {
+        tipBox.classList.add('hidden');
+      }
+
+      updateDetailMenuButton();
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function updateDetailMenuButton() {
+      const btn = document.getElementById('detail-toggle-menu');
+      const inMenu = todayMenuIds.includes(currentDetailId);
+      btn.textContent = inMenu ? '✓ 已在今日菜單' : '＋ 加入今日菜單';
+      btn.className = inMenu
+        ? 'px-4 py-2.5 rounded-xl bg-terracotta text-white text-sm font-semibold shadow-sm'
+        : 'px-4 py-2.5 rounded-xl bg-terracotta-light text-terracotta-dark hover:bg-terracotta hover:text-white text-sm font-semibold transition-colors';
+    }
+
+    function toggleMenuFromDetail() {
+      if (!currentDetailId) return;
+      toggleMenu(currentDetailId);
+      updateDetailMenuButton();
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
+    }
+
+    function openEditFromDetail() {
+      const r = recipes.find(item => item.id === currentDetailId);
+      if (!r) return;
+      closeDetailModal();
+      openFormModal(r);
+    }
+
+    function revertEditedRecipe() {
+      if (!currentDetailId || !overrides.edited[currentDetailId]) return;
+      showConfirm('還原此道食譜原版', '要捨棄本機修改，恢復為 recipes_v2.json 的原版內容嗎？', () => {
+        delete overrides.edited[currentDetailId];
+        saveOverrides();
+        rebuildMergedRecipes();
+        openDetailModal(currentDetailId);
+        showToast('已還原為原版食譜');
+      });
+    }
+
+    // 新增 / 編輯 Modal
+    function openFormModal(recipe = null) {
+      renderFormCategoryOptions();
+      document.getElementById('form-modal-title').textContent = recipe ? '編輯食譜' : '＋ 新增食譜';
+      document.getElementById('form-id').value = recipe ? recipe.id : '';
+      document.getElementById('form-title').value = recipe ? recipe.title : '';
+      document.getElementById('form-category').value = recipe ? recipe.category : '石斑魚';
+      document.getElementById('form-home-ingredients').value = recipe ? recipe.homeIngredients.join('\n') : '';
+      document.getElementById('form-buy-ingredients').value = recipe ? recipe.buyIngredients.join('\n') : '';
+      document.getElementById('form-steps').value = recipe ? recipe.steps.join('\n') : '';
+      document.getElementById('form-tip').value = recipe ? (recipe.tip || '') : '';
+      document.getElementById('form-modal').classList.remove('hidden');
+    }
+
+    function closeFormModal() {
+      document.getElementById('form-modal').classList.add('hidden');
+    }
+
+    function saveRecipe(e) {
+      e.preventDefault();
+      const id = document.getElementById('form-id').value;
+      const title = document.getElementById('form-title').value.trim();
+      const category = document.getElementById('form-category').value;
+      const homeIngredients = document.getElementById('form-home-ingredients').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const buyIngredients = document.getElementById('form-buy-ingredients').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const steps = document.getElementById('form-steps').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const tip = document.getElementById('form-tip').value.trim();
+
+      if (homeIngredients.length === 0 && buyIngredients.length === 0) {
+        showToast('請至少填寫一項主食材或採買食材');
+        return;
+      }
+
+      if (id) {
+        const customIdx = overrides.custom.findIndex(r => r.id === id);
+        const updated = { id, category, title, homeIngredients, buyIngredients, steps, tip };
+        if (customIdx > -1) {
+          overrides.custom[customIdx] = updated;
+        } else {
+          overrides.edited[id] = updated;
+        }
+        showToast('已儲存食譜修改');
+      } else {
+        overrides.custom.unshift({
+          id: 'custom_' + Date.now(),
+          category,
+          title,
+          homeIngredients,
+          buyIngredients,
+          steps,
+          tip
+        });
+        showToast('已新增自訂食譜');
+      }
+
+      saveOverrides();
+      closeFormModal();
+      rebuildMergedRecipes();
+    }
+
+    // 確認對話框
+    function showConfirm(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') confirmCallback();
+      closeConfirmModal();
+    });
+
+    function openDeleteConfirm() {
+      const r = recipes.find(item => item.id === currentDetailId);
+      if (!r) return;
+      showConfirm('刪除食譜', `確定要刪除「${r.title}」嗎？`, () => {
+        const customIdx = overrides.custom.findIndex(item => item.id === currentDetailId);
+        if (customIdx > -1) {
+          overrides.custom.splice(customIdx, 1);
+        } else {
+          if (!overrides.deleted.includes(currentDetailId)) {
+            overrides.deleted.push(currentDetailId);
+          }
+          delete overrides.edited[currentDetailId];
+        }
+        todayMenuIds = todayMenuIds.filter(id => id !== currentDetailId);
+        saveOverrides();
+        saveMenuAndChecked();
+        closeDetailModal();
+        rebuildMergedRecipes();
+        showToast('已刪除食譜');
+      });
+    }
+
+    function openResetConfirm() {
+      showConfirm('還原預設食譜庫', '這會清除本機所有自訂新增、編輯與刪除紀錄，完整還原為 recipes_v2.json 的預設內容。', () => {
+        overrides = { custom: [], edited: {}, deleted: [] };
+        todayMenuIds = [];
+        checkedItems = {};
+        saveOverrides();
+        saveMenuAndChecked();
+        refreshFromJSON(false);
+        showToast('已還原為預設食譜庫');
+      });
+    }
+
+    // JSON 匯出備份（同時相容 recipes_v2.json 結構與個人覆寫狀態）
+    function exportJSON() {
+      const cleanRecipes = recipes.map(({ _source, ...rest }) => rest);
+      const payload = {
+        app: '術後調養食譜管家',
+        version: basePayload.version || '2.0',
+        updatedAt: basePayload.updatedAt || new Date().toISOString().slice(0, 10),
+        exportedAt: new Date().toISOString(),
+        sources: basePayload.sources,
+        recipes: cleanRecipes,
+        overrides,
+        todayMenuIds,
+        checkedItems
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `postop-recipes-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已匯出 JSON 備份檔');
+    }
+
+    // JSON 匯入還原（支援備份檔或直接載入 recipes_v2.json）
+    function triggerImportJSON() {
+      document.getElementById('import-file-input').click();
+    }
+
+    function handleImportJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!data || !Array.isArray(data.recipes)) {
+            throw new Error('格式不符');
+          }
+
+          // 若是直接載入 recipes_v2.json（沒有 overrides 且沒有 exportedAt）
+          if (!data.overrides && !data.exportedAt) {
+            basePayload = {
+              version: String(data.version || '2.0'),
+              updatedAt: String(data.updatedAt || ''),
+              sources: data.sources || basePayload.sources,
+              recipes: data.recipes.map(normalizeRecipe).filter(Boolean)
+            };
+            saveBaseCache();
+            hideStatusBanner();
+            rebuildMergedRecipes();
+            showToast(`已載入食譜檔（共 ${basePayload.recipes.length} 道）`);
+          } else if (data.overrides && typeof data.overrides === 'object') {
+            // 新版備份檔：還原 overrides、菜單與勾選
+            const rawEdited = data.overrides.edited && typeof data.overrides.edited === 'object' ? data.overrides.edited : {};
+            const cleanEdited = {};
+            Object.keys(rawEdited).forEach(k => {
+              const norm = normalizeRecipe(rawEdited[k]);
+              if (norm) cleanEdited[k] = norm;
+            });
+            overrides = {
+              custom: Array.isArray(data.overrides.custom) ? data.overrides.custom.map(normalizeRecipe).filter(Boolean) : [],
+              edited: cleanEdited,
+              deleted: Array.isArray(data.overrides.deleted) ? data.overrides.deleted : []
+            };
+            todayMenuIds = Array.isArray(data.todayMenuIds) ? data.todayMenuIds : [];
+            checkedItems = data.checkedItems && typeof data.checkedItems === 'object' ? data.checkedItems : {};
+            saveOverrides();
+            saveMenuAndChecked();
+            rebuildMergedRecipes();
+            showToast(`成功還原備份（共 ${recipes.length} 道食譜）！`);
+          } else {
+            // 舊版 v2_0.html 備份檔：比對基礎清單匯入自訂與差異
+            const baseIds = new Set(basePayload.recipes.map(r => r.id));
+            const normalized = data.recipes.map(normalizeRecipe).filter(Boolean);
+            overrides = { custom: [], edited: {}, deleted: [] };
+            const importedIds = new Set();
+            normalized.forEach(r => {
+              importedIds.add(r.id);
+              if (baseIds.has(r.id)) {
+                overrides.edited[r.id] = r;
+              } else {
+                overrides.custom.push(r);
+              }
+            });
+            basePayload.recipes.forEach(r => {
+              if (!importedIds.has(r.id)) overrides.deleted.push(r.id);
+            });
+            todayMenuIds = Array.isArray(data.todayMenuIds) ? data.todayMenuIds : [];
+            checkedItems = data.checkedItems && typeof data.checkedItems === 'object' ? data.checkedItems : {};
+            saveOverrides();
+            saveMenuAndChecked();
+            rebuildMergedRecipes();
+            showToast(`成功匯入舊版備份（共 ${recipes.length} 道食譜）！`);
+          }
+        } catch (err) {
+          showToast('匯入失敗：請確認選擇的是正確的 JSON 檔案');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // PWA 安裝提示（Android Chrome / Edge 桌面）
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('pwa-install-btn');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('pwa-install-btn');
+      if (btn) btn.classList.add('hidden');
+      showToast('已成功加入主畫面！');
+    });
+
+    async function installPWA() {
+      if (!deferredInstallPrompt) {
+        showToast('請使用瀏覽器選單中的「加入主畫面」進行安裝');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (outcome === 'accepted') {
+        document.getElementById('pwa-install-btn').classList.add('hidden');
+      }
+    }
+
+    // 註冊 Service Worker（僅於 http / https 環境啟用）
+    function registerServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
+
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' })
+          .then((reg) => {
+            reg.addEventListener('updatefound', () => {
+              const newWorker = reg.installing;
+              if (!newWorker) return;
+              newWorker.addEventListener('statechange', () => {
+                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                  showToast('App 已更新至最新版本');
+                }
+              });
+            });
+          })
+          .catch((err) => {
+            console.warn('Service Worker 註冊失敗：', err);
+          });
+      });
+    }
+
+    // 網路恢復時自動同步最新 recipes_v2.json
+    window.addEventListener('online', () => {
+      refreshFromJSON(false);
+    });
+
+    window.addEventListener('offline', () => {
+      setSyncStatus('offline', '離線模式');
+      showStatusBanner('amber', '📡 目前處於離線狀態，仍可完整瀏覽已快取的食譜與今日採買清單。');
+    });
+
+    // ESC 鍵關閉彈窗
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeConfirmModal();
+        closeFormModal();
+        closeDetailModal();
+      }
+    });
+
+    // 啟動應用程式
+    window.addEventListener('DOMContentLoaded', () => {
+      loadLocalState();
+      if (basePayload.recipes.length > 0) {
+        rebuildMergedRecipes();
+      }
+      refreshFromJSON(false);
+      registerServiceWorker();
+    });
+  </script>
+</body>
+</html>
