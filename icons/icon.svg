@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#537768"/>
+      <stop offset="100%" stop-color="#395449"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Warm steam lines -->
+  <path d="M196 168 C186 144, 210 128, 198 104" fill="none" stroke="#F9F8F5" stroke-width="14" stroke-linecap="round" opacity="0.88"/>
+  <path d="M256 156 C246 130, 270 112, 258 86" fill="none" stroke="#FCEEE6" stroke-width="16" stroke-linecap="round"/>
+  <path d="M316 168 C306 144, 330 128, 318 104" fill="none" stroke="#F9F8F5" stroke-width="14" stroke-linecap="round" opacity="0.88"/>
+  <!-- Bowl -->
+  <path d="M116 232 H396 C396 326, 334 384, 256 384 C178 384, 116 326, 116 232 Z" fill="#F9F8F5"/>
+  <!-- Bowl rim accent -->
+  <rect x="102" y="210" width="308" height="30" rx="15" fill="#FCEEE6"/>
+  <!-- Bowl base -->
+  <rect x="196" y="388" width="120" height="22" rx="11" fill="#F9F8F5" opacity="0.92"/>
+  <!-- Terracotta leaf/heart wellness emblem on bowl -->
+  <path d="M256 344 C256 344, 212 316, 212 284 C212 266, 226 254, 241 254 C249 254, 253 259, 256 264 C259 259, 263 254, 271 254 C286 254, 300 266, 300 284 C300 316, 256 344, 256 344 Z" fill="#D97742"/>
+</svg>
