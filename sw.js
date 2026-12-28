@@ -1,5 +1,5 @@
-const CACHE_NAME = 'postop-recipe-pwa-v2.0';
-const RUNTIME_CACHE = 'postop-recipe-runtime-v2.0';
+const CACHE_NAME = 'postop-recipe-pwa-v2.1';
+const RUNTIME_CACHE = 'postop-recipe-runtime-v2.1';
 
 const CORE_ASSETS = [
   './',
